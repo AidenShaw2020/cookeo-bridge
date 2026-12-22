@@ -14,6 +14,12 @@ assert config['hassio_api'] and config['homeassistant_api'] and config['hassio_r
 assert set(config['options'])==set(config['schema'])
 for name in ('README.md','README.cs.md','LICENSE','NOTICE.md','cookeo/README.md','cookeo/DOCS.md','cookeo/CHANGELOG.md'):
     assert (root/name).is_file(),name
+for name in ('LICENSE','NOTICE.md'):
+    assert (root/'cookeo'/name).read_bytes()==(root/name).read_bytes(),name
+dockerfile=(root/'cookeo/Dockerfile').read_text(encoding='utf-8').splitlines()
+assert 'COPY LICENSE NOTICE.md /usr/share/licenses/cookeo/' in dockerfile
+assert 'COPY THIRD_PARTY_LICENSE.txt ./' in dockerfile
+assert (root/'cookeo/THIRD_PARTY_LICENSE.txt').stat().st_size>0
 for name in ('icon.png','logo.png'):
     raw=(root/'cookeo'/name).read_bytes()
     assert raw[:8]==b'\x89PNG\r\n\x1a\n'
